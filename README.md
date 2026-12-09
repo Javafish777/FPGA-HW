@@ -8,7 +8,7 @@
 |---|---|---|
 | HW1 | FPGA 第一題 | 原始 VHDL 尚未找回，已建立說明與待補資料夾 |
 | HW2 | PWM LED 呼吸燈與多種燈效 | 已整理主程式、Testbench、XDC、Vivado 建立專案腳本 |
-| HW3 | VGA／HDMI 影像輸出與 RGB 色塊 | 已整理 HDMI 版本、ADV7511 初始化、Testbench、XDC，並保留早期 VGA 版本 |
+| [HW3](HW3/HDMI/) | HDMI 影像輸出與三色／六色色條 | HDMI V9 原始碼、測試平台、Vivado 腳本、生成的架構圖與畫面示意 |
 | [HW4](HW4/) | 雙人 LED 乒乓球 | 已整理 VHDL、Testbench、XDC 與 Vivado 腳本，附完整專案 ZIP 和上板檔 |
 
 ## 資料夾結構
@@ -31,7 +31,8 @@ FPGA-HW/
 │   │   ├── src/ADV7511_INIT.vhd
 │   │   ├── sim/HW3_HDMI_TOP_tb.vhd
 │   │   ├── constraints/EGO_XZ7_HDMI.xdc
-│   │   ├── scripts/create_project.tcl
+│   │   ├── scripts/
+│   │   ├── docs/images/
 │   │   └── README.md
 │   └── VGA_Archive/
 │       ├── src/HW3_VGA.vhd
@@ -59,7 +60,7 @@ FPGA-HW/
 
 ### HW3：影像輸出
 
-HW3 先保留早期 VGA 色塊實作，另有目前整理的 HDMI 版本。HDMI 版本透過 EGO-XZ7 板載 ADV7511，輸出 640×480 影像，預設在黑色背景上顯示紅、綠、藍三個色塊。
+HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色條。預設顯示紅、綠、藍三色，按 BTNU 可切換六色，色條邊界以線性插值平滑過渡。 [設計說明、架構圖與畫面示意](HW3/HDMI/) · [早期 VGA 版本](HW3/VGA_Archive/)
 
 ### HW4 雙人 LED 乒乓球
 

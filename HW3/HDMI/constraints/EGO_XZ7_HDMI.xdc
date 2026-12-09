@@ -4,7 +4,7 @@
 ##
 ## HDMI signal pins are Bank 33 and use LVCMOS33 on this board revision.
 ## BTNC (P16) is Bank 34; JP1 VADJ default is 2.5 V, so it uses LVCMOS25.
-## If JP1 is changed to 3.3 V, change BTNC to LVCMOS33 as well.
+## If JP1 is changed to 3.3 V, change BTNC and BTNU to LVCMOS33 as well.
 
 ## 100 MHz PL clock
 set_property -dict { PACKAGE_PIN Y9 IOSTANDARD LVCMOS33 } [get_ports CLK_100M]
@@ -12,6 +12,8 @@ create_clock -name clk100 -period 10.000 [get_ports CLK_100M]
 
 ## Centre push-button - active-high reset, Bank 34 / default VADJ 2.5 V
 set_property -dict { PACKAGE_PIN P16 IOSTANDARD LVCMOS25 } [get_ports BTNC]
+## Up button: active-high mode toggle (EGO-XZ7 V1.2 button pin)
+set_property -dict { PACKAGE_PIN T18 IOSTANDARD LVCMOS25 } [get_ports BTNU]
 
 ## HDMI transmitter parallel data bus.
 ## HDL HDMI_D[n] is ADV7511 D[n]; EGO manual names the FPGA nets HDMI_D16..D23

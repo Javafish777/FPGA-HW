@@ -27,34 +27,59 @@ architecture RTL of ADV7511_INIT is
 
     type reg_table_t is array (natural range <>) of reg_pair_t;
 
-    -- ADV7511 setup:
-    --  * power up and mandatory fixed registers
-    --  * 24-bit YCbCr 4:2:2 input, 12 bits per component, Style 2
-    --  * internal DE generator for 640x480
-    --  * HDMI mode and VGA VIC #1
-    constant INIT_TABLE : reg_table_t(0 to 21) := (
-        0  => (x"41", x"10"),
-        1  => (x"98", x"03"),
-        2  => (x"9A", x"E0"),
-        3  => (x"9C", x"30"),
-        4  => (x"9D", x"01"),
-        5  => (x"A2", x"A4"),
-        6  => (x"A3", x"A4"),
-        7  => (x"E0", x"D0"),
-        8  => (x"F9", x"00"),
-        9  => (x"15", x"01"),
-        10 => (x"16", x"24"),
-        11 => (x"48", x"08"),
-        12 => (x"18", x"80"),
-        13 => (x"17", x"61"), -- DE generator + active-low HSYNC/VSYNC
-        14 => (x"35", x"8F"),
-        15 => (x"36", x"23"),
-        16 => (x"37", x"05"),
-        17 => (x"38", x"00"),
-        18 => (x"39", x"1E"),
-        19 => (x"3A", x"00"),
-        20 => (x"3C", x"01"),
-        21 => (x"AF", x"02")
+    -- HDMI mode, 8-bit YCbCr 4:2:2 input, Style 1, right-justified.
+    -- The ADV7511 CSC converts BT.709 limited-range YCbCr to RGB 4:4:4.
+    -- 640x480 DE is generated internally by the transmitter.
+    constant INIT_TABLE : reg_table_t(0 to 48) := (
+         0 => (x"D6", x"C0"), -- HPD override: force HPD high (per selected setup)
+         1 => (x"41", x"10"), -- power up
+         2 => (x"98", x"03"),
+         3 => (x"9A", x"E0"),
+         4 => (x"9C", x"30"),
+         5 => (x"9D", x"61"),
+         6 => (x"A2", x"A4"),
+         7 => (x"A3", x"A4"),
+         8 => (x"E0", x"D0"),
+         9 => (x"F9", x"00"),
+        10 => (x"BA", x"60"), -- input clock delay = 0
+        11 => (x"15", x"01"), -- YCbCr 4:2:2, separate syncs, 16-bit bus for 8-bit components
+        12 => (x"16", x"38"), -- 4:4:4 output, 8-bit input, Style 1
+        13 => (x"48", x"08"), -- right-justified Style-1 input mapping
+        14 => (x"17", x"61"), -- DE generator enabled; active-low H/V sync
+        15 => (x"35", x"24"), -- Hsync-to-DE delay setting for 640x480
+        16 => (x"36", x"23"), -- Vsync-to-DE delay setting for 640x480
+        17 => (x"37", x"05"), -- DE width[11:7]
+        18 => (x"38", x"00"), -- DE width[6:0] => 640 pixels
+        19 => (x"39", x"1E"), -- DE height[11:4]
+        20 => (x"3A", x"00"), -- DE height[3:0] => 480 lines
+        21 => (x"3C", x"01"),
+        22 => (x"AF", x"06"), -- HDMI mode (bit 1 = 1; fixed bit 2 = 1)
+        23 => (x"1A", x"24"), -- CSC update hold; retain A2[12:8] = 0x04
+        24 => (x"18", x"C7"), -- CSC enable, scale x4, A1[12:8] = 0x07
+        25 => (x"19", x"34"), -- A1 = 0x0734
+        26 => (x"1B", x"AD"), -- A2[7:0], A2 = 0x04AD
+        27 => (x"1C", x"00"),
+        28 => (x"1D", x"00"), -- A3 = 0x0000
+        29 => (x"1E", x"1C"),
+        30 => (x"1F", x"1B"), -- A4 = 0x1C1B
+        31 => (x"20", x"1D"),
+        32 => (x"21", x"DC"), -- B1 = 0x1DDC
+        33 => (x"22", x"04"),
+        34 => (x"23", x"AD"), -- B2 = 0x04AD
+        35 => (x"24", x"1F"),
+        36 => (x"25", x"24"), -- B3 = 0x1F24
+        37 => (x"26", x"01"),
+        38 => (x"27", x"35"), -- B4 = 0x0135
+        39 => (x"28", x"00"),
+        40 => (x"29", x"00"), -- C1 = 0x0000
+        41 => (x"2A", x"04"),
+        42 => (x"2B", x"AD"), -- C2 = 0x04AD
+        43 => (x"2C", x"08"),
+        44 => (x"2D", x"7C"), -- C3 = 0x087C
+        45 => (x"2E", x"1B"),
+        46 => (x"2F", x"77"), -- C4 = 0x1B77
+        47 => (x"1A", x"04"), -- release CSC update; apply at next Vsync
+        48 => (x"AF", x"06")  -- ensure HDMI mode remains selected
     );
 
     type state_t is (

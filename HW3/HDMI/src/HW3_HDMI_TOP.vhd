@@ -5,33 +5,23 @@ use IEEE.NUMERIC_STD.ALL;
 library UNISIM;
 use UNISIM.VComponents.ALL;
 
--- HW3: EGO-XZ7 HDMI output using the on-board ADV7511.
--- Video timing: 640x480, 800x525 total, approximately 59.9 Hz.
--- ADV7511 input bus: 24-bit YCbCr 4:2:2, 12-bit components, Style 2.
+-- HW3 V9: EGO-XZ7 HDMI output using the on-board ADV7511.
+-- Video timing and ADV7511 initialization are retained from the known V4 baseline.
+-- The active picture has three or six full-height color bars with smooth
+-- interpolated transitions at the existing color boundaries.
+-- ADV7511 input bus: 8-bit YCbCr 4:2:2 Style 1.
 entity HW3_HDMI_TOP is
     generic (
         -- Set TRUE only for the supplied testbench (uses a simple /4 clock).
         -- Keep FALSE for the physical EGO-XZ7 board (uses MMCM).
         G_SIMULATION               : boolean := false;
         G_I2C_STARTUP_WAIT_CYCLES  : positive := 25_000_000;
-        G_I2C_HALF_PERIOD_CYCLES   : positive := 500;
-
-        RED_X   : natural := 40;
-        RED_Y   : natural := 80;
-        RED_W   : positive := 160;
-        RED_H   : positive := 120;
-        GREEN_X : natural := 240;
-        GREEN_Y : natural := 80;
-        GREEN_W : positive := 160;
-        GREEN_H : positive := 120;
-        BLUE_X  : natural := 440;
-        BLUE_Y  : natural := 80;
-        BLUE_W  : positive := 160;
-        BLUE_H  : positive := 120
+        G_I2C_HALF_PERIOD_CYCLES   : positive := 500
     );
     port (
         CLK_100M : in  std_logic;
         BTNC     : in  std_logic; -- active-high reset
+        BTNU     : in  std_logic; -- active-high display mode toggle
 
         HDMI_D     : out std_logic_vector(23 downto 0);
         HDMI_HSYNC : out std_logic;
@@ -70,53 +60,113 @@ architecture RTL of HW3_HDMI_TOP is
     signal init_done : std_logic;
     signal init_err  : std_logic;
 
-    function clamp8(value : integer) return integer is
+    -- BTNU synchronizer, debounce and one-shot toggle (20 ms at 100 MHz).
+    signal btnu_meta       : std_logic := '0';
+    signal btnu_sync       : std_logic := '0';
+    signal btnu_stable     : std_logic := '0';
+    signal btnu_mode       : std_logic := '0'; -- '0'=RGB, '1'=six colors
+    signal btnu_count      : unsigned(20 downto 0) := (others => '0');
+
+    -- BT.709 limited-range Y/Cb/Cr values for the original solid colors.
+    -- The base lookup keeps each bar solid away from its boundary.
+    function base_bar_ycbcr(x : integer; six_mode : std_logic) return std_logic_vector is
+        variable result_value : std_logic_vector(23 downto 0);
     begin
-        if value < 0 then
-            return 0;
-        elsif value > 255 then
-            return 255;
+        if six_mode = '0' then
+            -- Three equal vertical bars: RED / GREEN / BLUE.
+            case x is
+                when 0 to 212   => result_value := x"3F66F0"; -- red
+                when 213 to 426 => result_value := x"AD2A1A"; -- green
+                when 427 to 639 => result_value := x"20F077"; -- blue
+                when others     => result_value := x"108080";
+            end case;
         else
-            return value;
+            -- Six vertical bars: RED / ORANGE / YELLOW / GREEN / CYAN / BLUE.
+            case x is
+                when 0 to 105   => result_value := x"3F66F0"; -- red
+                when 106 to 212 => result_value := x"8D55C6"; -- orange
+                when 213 to 319 => result_value := x"D21092"; -- yellow
+                when 320 to 426 => result_value := x"AD2A1A"; -- green
+                when 427 to 532 => result_value := x"AAA610"; -- cyan
+                when 533 to 639 => result_value := x"20F077"; -- blue
+                when others     => result_value := x"108080";
+            end case;
         end if;
+        return result_value;
     end function;
 
-    -- Return 24-bit RGB888 for a pixel.
-    function pixel_rgb(x : integer; y : integer) return std_logic_vector is
-        variable rgb : std_logic_vector(23 downto 0) := x"000000";
+    -- Integer linear interpolation for one 8-bit Y/Cb/Cr component.
+    function blend_component(a : integer; b : integer;
+                             step_value : integer; span_value : integer)
+                             return integer is
     begin
-        if x >= RED_X and x < RED_X + RED_W and
-           y >= RED_Y and y < RED_Y + RED_H then
-            rgb := x"FF0000";
-        elsif x >= GREEN_X and x < GREEN_X + GREEN_W and
-              y >= GREEN_Y and y < GREEN_Y + GREEN_H then
-            rgb := x"00FF00";
-        elsif x >= BLUE_X and x < BLUE_X + BLUE_W and
-              y >= BLUE_Y and y < BLUE_Y + BLUE_H then
-            rgb := x"0000FF";
-        end if;
-        return rgb;
+        return (a * (span_value - step_value) +
+                b * step_value + span_value / 2) / span_value;
     end function;
 
-    -- Return {Y[11:0], Cb[11:0], Cr[11:0]}.
-    -- 8-bit limited-range BT.601 values are expanded to 12-bit by << 4.
-    function rgb_to_ycbcr(rgb : std_logic_vector(23 downto 0))
-        return std_logic_vector is
-        variable r, g, b : integer;
-        variable y8, cb8, cr8 : integer;
-        variable result_value : std_logic_vector(35 downto 0);
+    -- Smooth a 48-pixel window centered on each existing color edge
+    -- (24 pixels on either side), three times wider than the V8 window.
+    -- Outside these windows, the original fixed RGB bar colors are unchanged.
+    -- Interpolating Y/Cb/Cr is equivalent to interpolating RGB before the
+    -- linear BT.709 conversion, while avoiding a per-pixel RGB matrix.
+    function bar_ycbcr(x : integer; six_mode : std_logic) return std_logic_vector is
+        variable result_value : std_logic_vector(23 downto 0);
+        variable left_color   : std_logic_vector(23 downto 0);
+        variable right_color  : std_logic_vector(23 downto 0);
+        variable boundary_x   : integer := 0;
+        variable left_x       : integer := 0;
+        variable step_value   : integer := 0;
+        variable active_edge  : boolean := false;
     begin
-        r := to_integer(unsigned(rgb(23 downto 16)));
-        g := to_integer(unsigned(rgb(15 downto 8)));
-        b := to_integer(unsigned(rgb(7 downto 0)));
+        result_value := base_bar_ycbcr(x, six_mode);
 
-        y8  := clamp8(16  + ( 66*r + 129*g +  25*b + 128) / 256);
-        cb8 := clamp8(128 + (-38*r -  74*g + 112*b + 128) / 256);
-        cr8 := clamp8(128 + (112*r -  94*g -  18*b + 128) / 256);
+        for i in 1 to 5 loop
+            active_edge := false;
+            if six_mode = '0' then
+                case i is
+                    when 1 => boundary_x := 213; active_edge := true;
+                    when 2 => boundary_x := 427; active_edge := true;
+                    when others => null;
+                end case;
+            else
+                case i is
+                    when 1 => boundary_x := 106; active_edge := true;
+                    when 2 => boundary_x := 213; active_edge := true;
+                    when 3 => boundary_x := 320; active_edge := true;
+                    when 4 => boundary_x := 427; active_edge := true;
+                    when 5 => boundary_x := 533; active_edge := true;
+                    when others => null;
+                end case;
+            end if;
 
-        result_value(35 downto 24) := std_logic_vector(to_unsigned(y8  * 16, 12));
-        result_value(23 downto 12) := std_logic_vector(to_unsigned(cb8 * 16, 12));
-        result_value(11 downto 0)  := std_logic_vector(to_unsigned(cr8 * 16, 12));
+            if active_edge and
+               x >= boundary_x - 24 and x <= boundary_x + 24 then
+                left_x := boundary_x - 24;
+                step_value := x - left_x;
+                left_color  := base_bar_ycbcr(boundary_x - 1, six_mode);
+                right_color := base_bar_ycbcr(boundary_x, six_mode);
+
+                result_value(23 downto 16) :=
+                    std_logic_vector(to_unsigned(
+                        blend_component(
+                            to_integer(unsigned(left_color(23 downto 16))),
+                            to_integer(unsigned(right_color(23 downto 16))),
+                            step_value, 48), 8));
+                result_value(15 downto 8) :=
+                    std_logic_vector(to_unsigned(
+                        blend_component(
+                            to_integer(unsigned(left_color(15 downto 8))),
+                            to_integer(unsigned(right_color(15 downto 8))),
+                            step_value, 48), 8));
+                result_value(7 downto 0) :=
+                    std_logic_vector(to_unsigned(
+                        blend_component(
+                            to_integer(unsigned(left_color(7 downto 0))),
+                            to_integer(unsigned(right_color(7 downto 0))),
+                            step_value, 48), 8));
+            end if;
+        end loop;
+
         return result_value;
     end function;
 
@@ -193,6 +243,37 @@ begin
     HDMI_CLK <= pixel_clk;
 
     ------------------------------------------------------------------------
+    -- BTNU: synchronized active-high press, 20 ms debounce, toggle mode
+    -- exactly once per press. A second press returns to the original RGB bars.
+    ------------------------------------------------------------------------
+    process(CLK_100M)
+    begin
+        if rising_edge(CLK_100M) then
+            if BTNC = '1' then
+                btnu_meta   <= '0';
+                btnu_sync   <= '0';
+                btnu_stable <= '0';
+                btnu_count  <= (others => '0');
+                btnu_mode   <= '0';
+            else
+                btnu_meta <= BTNU;
+                btnu_sync <= btnu_meta;
+                if btnu_sync = btnu_stable then
+                    btnu_count <= (others => '0');
+                elsif btnu_count = to_unsigned(1_999_999, btnu_count'length) then
+                    btnu_stable <= btnu_sync;
+                    btnu_count  <= (others => '0');
+                    if btnu_sync = '1' then
+                        btnu_mode <= not btnu_mode;
+                    end if;
+                else
+                    btnu_count <= btnu_count + 1;
+                end if;
+            end if;
+        end if;
+    end process;
+
+    ------------------------------------------------------------------------
     -- Raster counters. Update on falling edge so the data and sync outputs
     -- settle before the ADV7511 samples them on the rising edge of HDMI_CLK.
     ------------------------------------------------------------------------
@@ -227,52 +308,49 @@ begin
          v_count < V_ACTIVE + V_FRONT + V_SYNC) else '1';
 
     ------------------------------------------------------------------------
-    -- ADV7511 Style-2 4:2:2 input:
-    -- D[23:12] = Cb for even pixel / Cr for odd pixel.
-    -- D[11:0]  = Y for the current pixel.
-    -- Chroma is averaged over each adjacent two-pixel pair.
+    -- Three or six vertical bars cover the 640x480 active area.
+    -- Style-1 4:2:2: even pixels carry averaged Cb; odd pixels carry
+    -- averaged Cr. Luma is selected per pixel, including edge interpolation.
+    -- Boundary interpolation covers +/-24 pixels around each color edge.
+    -- The 4:2:2 chroma pair average remains unchanged.
     ------------------------------------------------------------------------
-    process(h_count, v_count)
-        variable rgb_now, rgb_pair : std_logic_vector(23 downto 0);
-        variable ycc_now, ycc_pair : std_logic_vector(35 downto 0);
-        variable luma, chroma : unsigned(11 downto 0);
-        variable cb_sum, cr_sum : integer;
-        variable pair_x : integer;
+    process(h_count, v_count, btnu_mode)
+        variable ycc_now  : std_logic_vector(23 downto 0);
+        variable ycc_pair : std_logic_vector(23 downto 0);
+        variable luma     : unsigned(7 downto 0);
+        variable chroma   : unsigned(7 downto 0);
+        variable pair_x   : integer;
+        variable sum_value: integer;
     begin
-        -- Limited-range digital black in 12-bit form.
-        luma   := to_unsigned(16 * 16, 12);
-        chroma := to_unsigned(128 * 16, 12);
+        luma   := to_unsigned(16, 8);
+        chroma := to_unsigned(128, 8);
 
         if h_count < H_ACTIVE and v_count < V_ACTIVE then
-            rgb_now := pixel_rgb(h_count, v_count);
-            ycc_now := rgb_to_ycbcr(rgb_now);
-            luma := unsigned(ycc_now(35 downto 24));
+            ycc_now := bar_ycbcr(h_count, btnu_mode);
+            luma := unsigned(ycc_now(23 downto 16));
 
             if (h_count mod 2) = 0 then
-                -- First pixel of the pair: send averaged Cb.
                 pair_x := h_count + 1;
                 if pair_x < H_ACTIVE then
-                    rgb_pair := pixel_rgb(pair_x, v_count);
-                    ycc_pair := rgb_to_ycbcr(rgb_pair);
-                    cb_sum := to_integer(unsigned(ycc_now(23 downto 12))) +
-                              to_integer(unsigned(ycc_pair(23 downto 12)));
-                    chroma := to_unsigned(cb_sum / 2, 12);
+                    ycc_pair := bar_ycbcr(pair_x, btnu_mode);
+                    sum_value := to_integer(unsigned(ycc_now(15 downto 8))) +
+                                 to_integer(unsigned(ycc_pair(15 downto 8)));
+                    chroma := to_unsigned(sum_value / 2, 8);
                 else
-                    chroma := unsigned(ycc_now(23 downto 12));
+                    chroma := unsigned(ycc_now(15 downto 8));
                 end if;
             else
-                -- Second pixel of the pair: send averaged Cr.
                 pair_x := h_count - 1;
-                rgb_pair := pixel_rgb(pair_x, v_count);
-                ycc_pair := rgb_to_ycbcr(rgb_pair);
-                cr_sum := to_integer(unsigned(ycc_pair(11 downto 0))) +
-                          to_integer(unsigned(ycc_now(11 downto 0)));
-                chroma := to_unsigned(cr_sum / 2, 12);
+                ycc_pair := bar_ycbcr(pair_x, btnu_mode);
+                sum_value := to_integer(unsigned(ycc_pair(7 downto 0))) +
+                             to_integer(unsigned(ycc_now(7 downto 0)));
+                chroma := to_unsigned(sum_value / 2, 8);
             end if;
         end if;
 
-        HDMI_D(23 downto 12) <= std_logic_vector(chroma);
-        HDMI_D(11 downto 0)  <= std_logic_vector(luma);
+        HDMI_D(23 downto 16) <= std_logic_vector(chroma);
+        HDMI_D(15 downto 8)  <= std_logic_vector(luma);
+        HDMI_D(7 downto 0)   <= (others => '0');
     end process;
 
     ------------------------------------------------------------------------
