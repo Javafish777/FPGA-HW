@@ -67,6 +67,8 @@ HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色�
 
 用八顆 LED 顯示球的位置，兩位玩家分別按 BTNL 和 BTNR 回擊。上一球的得分方發球，先得五分的人獲勝。 [玩法與專案說明](HW4/)
 
+[觀看 HW4 實機 Demo 影片（MP4）](HW4/IMG_4790.mp4)
+
 ## 使用方式
 
 1. 使用 Vivado 2026.1 開啟對應作業的專案，或在 Vivado Tcl Console 執行該作業資料夾內的 `scripts/create_project.tcl`。
