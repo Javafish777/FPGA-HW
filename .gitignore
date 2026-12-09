@@ -18,6 +18,7 @@
 *.srcs/
 *.gen/
 *.ip_user_files/
+/HW4/vivado_project/
 
 # OS/editor files
 .DS_Store

@@ -1,6 +1,6 @@
 # FPGA 作業整理專案（FPGA-HW）
 
-這個倉庫用來整理 FPGA 課程的 HW1、HW2、HW3 程式、模擬檔與硬體腳位設定。主要開發環境為 **Vivado 2026.1**，目標板卡為 **EGO-XZ7 V1.2（XC7Z020-CLG484-1）**。
+這個倉庫用來整理 FPGA 課程的 HW1～HW4 程式、模擬檔與硬體腳位設定。主要開發環境為 **Vivado 2026.1**，目標板卡為 **EGO-XZ7 V1.2（XC7Z020-CLG484-1）**。
 
 ## 作業總覽
 
@@ -9,6 +9,7 @@
 | HW1 | FPGA 第一題 | 原始 VHDL 尚未找回，已建立說明與待補資料夾 |
 | HW2 | PWM LED 呼吸燈與多種燈效 | 已整理主程式、Testbench、XDC、Vivado 建立專案腳本 |
 | HW3 | VGA／HDMI 影像輸出與 RGB 色塊 | 已整理 HDMI 版本、ADV7511 初始化、Testbench、XDC，並保留早期 VGA 版本 |
+| [HW4](HW4/) | 雙人 LED 乒乓球 | 已整理 VHDL、Testbench、XDC 與 Vivado 腳本，附完整專案 ZIP 和上板檔 |
 
 ## 資料夾結構
 
@@ -24,20 +25,26 @@ FPGA-HW/
 │   ├── constraints/HW2.xdc
 │   ├── scripts/create_project.tcl
 │   └── README.md
-└── HW3/
-    ├── HDMI/
-    │   ├── src/HW3_HDMI_TOP.vhd
-    │   ├── src/ADV7511_INIT.vhd
-    │   ├── sim/HW3_HDMI_TOP_tb.vhd
-    │   ├── constraints/EGO_XZ7_HDMI.xdc
-    │   ├── scripts/create_project.tcl
-    │   └── README.md
-    └── VGA_Archive/
-        ├── src/HW3_VGA.vhd
-        ├── src/HW3_VGA_early.vhd
-        ├── constraints/EGO_XZ7_VGA.xdc
-        ├── constraints/README.md
-        └── README.md
+├── HW3/
+│   ├── HDMI/
+│   │   ├── src/HW3_HDMI_TOP.vhd
+│   │   ├── src/ADV7511_INIT.vhd
+│   │   ├── sim/HW3_HDMI_TOP_tb.vhd
+│   │   ├── constraints/EGO_XZ7_HDMI.xdc
+│   │   ├── scripts/create_project.tcl
+│   │   └── README.md
+│   └── VGA_Archive/
+│       ├── src/HW3_VGA.vhd
+│       ├── src/HW3_VGA_early.vhd
+│       ├── constraints/EGO_XZ7_VGA.xdc
+│       ├── constraints/README.md
+│       └── README.md
+└── HW4/
+    ├── src/
+    ├── sim/HW4_tb_V3.vhd
+    ├── constraints/HW4_EGO_XZ7_V3.xdc
+    ├── scripts/create_project.tcl
+    └── README.md
 ```
 
 ## 各作業在做什麼？
@@ -53,6 +60,10 @@ FPGA-HW/
 ### HW3：影像輸出
 
 HW3 先保留早期 VGA 色塊實作，另有目前整理的 HDMI 版本。HDMI 版本透過 EGO-XZ7 板載 ADV7511，輸出 640×480 影像，預設在黑色背景上顯示紅、綠、藍三個色塊。
+
+### HW4 雙人 LED 乒乓球
+
+用八顆 LED 顯示球的位置，兩位玩家分別按 BTNL 和 BTNR 回擊。上一球的得分方發球，先得五分的人獲勝。 [玩法與專案說明](HW4/)
 
 ## 使用方式
 
@@ -75,11 +86,17 @@ HW3 HDMI：
 source HW3/HDMI/scripts/create_project.tcl
 ```
 
+HW4 乒乓球可用以下指令建立專案。
+
+```tcl
+source HW4/scripts/create_project.tcl
+```
+
 ## 還原與測試狀態
 
 - HW2 與 HW3 的 VHDL、Testbench 和部分 XDC 是從先前保存的專案檔案找回並歸檔，原始邏輯沒有為了整理而改寫。
 - HW1 的 FPGA 原始程式目前尚未找回。另有一份 VLSI／Virtuoso／HSPICE 的 HW1 報告，但它不是這個 FPGA 專案的程式，因此沒有混放。
-- 這次整理沒有在本環境執行 Vivado 2026.1 綜合、實作、完整模擬或實體板卡測試。請勿將「檔案已整理」視為「已通過硬體驗證」。
+- HW4 已通過 Vivado 2026.1 行為模擬、合成、實作與 100 MHz 時序檢查，實體板卡測試待完成。
 
 ## GitHub
 
