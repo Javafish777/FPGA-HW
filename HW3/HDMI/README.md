@@ -36,7 +36,9 @@
 
 ## 建立與操作
 
-使用 Vivado 2026.1，在倉庫根目錄的 Tcl Console 執行下列指令。目標器件為 `xc7z020clg484-1`，Synthesis Top 為 `HW3_HDMI_TOP`。
+Release 提供完整專案 ZIP 與可單獨下載的 `HW3_HDMI_TOP.bit`。解壓縮後可直接開啟 `HW3/HDMI/vivado_project/HW3_HDMI_EGO_XZ7_RGB_BARS_V9.xpr`。 [下載 HW3 HDMI V9](https://github.com/Javafish777/FPGA-HW/releases/tag/hw3-hdmi-v9)
+
+若從倉庫建立專案，使用 Vivado 2026.1，在倉庫根目錄的 Tcl Console 執行下列指令。目標器件為 `xc7z020clg484-1`，Synthesis Top 為 `HW3_HDMI_TOP`。
 
 ```tcl
 source HW3/HDMI/scripts/create_project.tcl
@@ -64,6 +66,7 @@ bitstream 位於 `HW3/HDMI/vivado_project/HW3_HDMI_EGO_XZ7_RGB_BARS_V9.runs/impl
 ## 驗證
 
 - Vivado 2026.1 行為模擬已通過。測試涵蓋 HSYNC／VSYNC 脈寬與週期、三色／六色模式切換、短脈衝過濾、長按防連續切換、偶數／奇數像素的 Style 1 資料排列，以及 I²C 無 ACK 時的錯誤指示。
+- Release 使用本機 V9 專案以 Vivado 2026.1 建置的 bitstream。該次布線報告中的 WNS 為 +4.529 ns，已設定的時序約束皆通過。
 - EGO-XZ7 接 HDMI 螢幕的實體驗證待完成。兩張圖片均為生成示意圖。
 
 ## 專案檔案
