@@ -7,7 +7,7 @@
 | 作業 | 主題 | 目前整理狀態 |
 |---|---|---|
 | HW1 | FPGA 第一題 | 原始 VHDL 尚未找回，已建立說明與待補資料夾 |
-| HW2 | PWM LED 呼吸燈與多種燈效 | 已整理主程式、Testbench、XDC、Vivado 建立專案腳本 |
+| [HW2](HW2/) | PWM 呼吸燈與三種 LED 燈效 | 優化 1 kHz PWM 與按鍵消抖、修正腳位，附生成的架構圖與燈效示意 |
 | [HW3](HW3/HDMI/) | HDMI 影像輸出與三色／六色色條 | HDMI V9 原始碼、測試平台、Vivado 腳本、生成的架構圖與畫面示意 |
 | [HW4](HW4/) | 雙人 LED 乒乓球 | 已整理 VHDL、Testbench、XDC 與 Vivado 腳本，附完整專案 ZIP 和上板檔 |
 
@@ -23,7 +23,8 @@ FPGA-HW/
 │   ├── src/HW2.vhd
 │   ├── sim/HW2_tb.vhd
 │   ├── constraints/HW2.xdc
-│   ├── scripts/create_project.tcl
+│   ├── scripts/
+│   ├── docs/images/
 │   └── README.md
 ├── HW3/
 │   ├── HDMI/
@@ -56,7 +57,7 @@ FPGA-HW/
 
 ### HW2：PWM 呼吸燈與多種 LED 效果
 
-使用 PWM 控制 LED 亮度，並透過 EGO-XZ7 按鍵切換呼吸、閃爍、漸亮常亮三種效果。按鍵包含模式切換、速度調整與暫停／繼續，另有按鍵同步與消抖設計。
+以 1 kHz PWM 控制 EGO-XZ7 的 LED0，提供呼吸、閃爍、漸亮常亮三種燈效，以及三段速度和暫停／繼續。 [作業說明、架構圖與燈效示意](HW2/)
 
 ### HW3：影像輸出
 
@@ -95,7 +96,7 @@ source HW4/scripts/create_project.tcl
 
 ## 還原與測試狀態
 
-- HW2 與 HW3 的 VHDL、Testbench 和部分 XDC 是從先前保存的專案檔案找回並歸檔，原始邏輯沒有為了整理而改寫。
+- HW2 已優化 PWM 與按鍵消抖、修正 EGO-XZ7 腳位並通過行為模擬。HW3 的 V9 原始邏輯沿用自先前保存的專案。
 - HW1 的 FPGA 原始程式目前尚未找回。另有一份 VLSI／Virtuoso／HSPICE 的 HW1 報告，但它不是這個 FPGA 專案的程式，因此沒有混放。
 - HW4 已通過 Vivado 2026.1 行為模擬、合成、實作與 100 MHz 時序檢查，實體板卡測試待完成。
 
