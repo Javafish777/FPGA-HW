@@ -4,6 +4,10 @@
 
 [下載完整 Vivado 專案與上板檔](https://github.com/Javafish777/FPGA-HW/releases/tag/hw4-v3)
 
+## Demo
+
+[觀看 EGO-XZ7 雙人 LED 乒乓球實機展示（MP4）](IMG_4790.mp4)
+
 ## 遊戲操作
 
 | 按鍵／開關 | 選單 | 比賽中 |
