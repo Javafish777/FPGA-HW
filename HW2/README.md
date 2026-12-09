@@ -45,7 +45,9 @@
 
 ## Vivado 建置
 
-使用 Vivado 2026.1，在倉庫根目錄的 Tcl Console 執行下列指令。目標器件為 `xc7z020clg484-1`，合成頂層為 `HW2`，模擬頂層為 `HW2_tb`。
+Release 提供 Vivado 專案 ZIP 和可單獨下載的 `HW2.bit`。解壓縮後可開啟 `HW2/build/HW2_EGO_XZ7/HW2_EGO_XZ7.xpr`。 [下載 HW2 優化版](https://github.com/Javafish777/FPGA-HW/releases/tag/hw2-pwm-v2)
+
+若從倉庫建立專案，在 Vivado 2026.1 的 Tcl Console 執行下列指令。目標器件為 `xc7z020clg484-1`，合成頂層為 `HW2`，模擬頂層為 `HW2_tb`。
 
 ```tcl
 source HW2/scripts/create_project.tcl
@@ -62,6 +64,7 @@ vivado -mode batch -source HW2/scripts/build_bitstream.tcl
 ## 驗證
 
 - Vivado 2026.1 行為模擬已確認預設 1 kHz、短脈衝消抖、長按只觸發一次、暫停占空比固定、三種燈效和三檔速度。
+- Vivado 2026.1 合成與實作通過。100 MHz 布線後 WNS 為 +3.572 ns，設計使用 141 個 LUT 與 120 個暫存器。
 - 實體板卡與 LED0 測試待完成。
 
 | 檔案 | 用途 |
