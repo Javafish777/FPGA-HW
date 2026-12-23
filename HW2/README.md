@@ -2,6 +2,10 @@
 
 以 VHDL 控制 EGO-XZ7 V1.2 的 LED0。板上 100 MHz 時脈產生 1 kHz PWM，預設有 256 階亮度。上電後從一般速度的呼吸燈開始。
 
+## Demo
+
+[觀看 HW2 PWM 呼吸燈實機展示（YouTube Shorts）](https://youtube.com/shorts/Kc0FocZUUUo?feature=share)
+
 ![三種燈效隨時間變化的亮度，從上到下為呼吸、閃爍、漸亮後常亮](docs/images/led-modes.png)
 
 *圖一　以 ImageGen 生成的亮度變化示意。*

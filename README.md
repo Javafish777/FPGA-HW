@@ -68,6 +68,8 @@ FPGA-HW/
 
 以 1 kHz PWM 控制 EGO-XZ7 的 LED0，提供呼吸、閃爍、漸亮常亮三種燈效，以及三段速度和暫停／繼續。 [作業說明、架構圖與燈效示意](HW2/)
 
+[觀看 HW2 實機 Demo 影片（YouTube Shorts）](https://youtube.com/shorts/Kc0FocZUUUo?feature=share)
+
 ### HW3：影像輸出
 
 HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色條。預設顯示紅、綠、藍三色，按 BTNU 可切換六色，色條邊界以線性插值平滑過渡。 [設計說明、架構圖與畫面示意](HW3/HDMI/) · [早期 VGA 版本](HW3/VGA_Archive/)
