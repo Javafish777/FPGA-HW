@@ -4,6 +4,10 @@ HW5 將 HW4 的雙人 LED 乒乓球接到 EGO-XZ7 的 HDMI 輸出。板載 ADV75
 
 [下載完整 Vivado 專案與上板檔 HW5.zip](https://github.com/Javafish777/FPGA-HW/raw/refs/heads/main/HW5/downloads/HW5.zip)
 
+## Demo
+
+[觀看 HW5 乒乓球 HDMI 實機展示（YouTube）](https://youtu.be/2mpb7GrwT60)
+
 ![Vivado 模擬擷取的 HW5 乒乓球畫面](docs/HW5_preview.png)
 
 ## 開啟與上板

@@ -82,6 +82,8 @@ HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色�
 
 沿用 HW4 的發球、回擊與計分規則，在 640×480 的 HDMI 畫面顯示球場、比分和發球方。 [玩法與完整 Vivado 專案](HW5/)
 
+[觀看 HW5 實機 Demo 影片（YouTube）](https://youtu.be/2mpb7GrwT60)
+
 ## 使用方式
 
 1. 使用 Vivado 2026.1 開啟對應作業的專案，或在 Vivado Tcl Console 執行該作業資料夾內的 `scripts/create_project.tcl`。
