@@ -72,6 +72,8 @@ FPGA-HW/
 
 HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色條。預設顯示紅、綠、藍三色，按 BTNU 可切換六色，色條邊界以線性插值平滑過渡。 [設計說明、架構圖與畫面示意](HW3/HDMI/) · [早期 VGA 版本](HW3/VGA_Archive/)
 
+[觀看 HW3 實機 Demo 影片（YouTube）](https://youtu.be/oaAjtu6Z2sU)
+
 ### HW4 雙人 LED 乒乓球
 
 用八顆 LED 顯示球的位置，兩位玩家分別按 BTNL 和 BTNR 回擊。上一球的得分方發球，先得五分的人獲勝。 [玩法與專案說明](HW4/)

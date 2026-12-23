@@ -2,6 +2,10 @@
 
 在 EGO-XZ7 V1.2 上以 VHDL 產生 640 × 480 的全高直向色條，透過板載 ADV7511 輸出至 HDMI 螢幕。上電或按下 `BTNC` 後顯示紅、綠、藍三色，按 `BTNU` 在三色與六色之間切換。
 
+## Demo
+
+[觀看 HW3 HDMI 色條實機展示（YouTube）](https://youtu.be/oaAjtu6Z2sU)
+
 ![三色模式依序顯示紅綠藍，六色模式依序顯示紅橙黃綠青藍](docs/images/hdmi-color-bars.png)
 
 *圖一　以 ImageGen 生成的預期畫面示意。左為三色模式，右為六色模式。*
