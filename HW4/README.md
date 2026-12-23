@@ -6,7 +6,7 @@
 
 ## Demo
 
-[觀看 EGO-XZ7 雙人 LED 乒乓球實機展示（MP4）](IMG_4790.mp4)
+[觀看 EGO-XZ7 雙人 LED 乒乓球實機展示（YouTube）](https://youtu.be/JarNBwVU7fg)
 
 ## 遊戲操作
 
