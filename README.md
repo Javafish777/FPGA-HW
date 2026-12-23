@@ -28,19 +28,13 @@ FPGA-HW/
 │   ├── docs/images/
 │   └── README.md
 ├── HW3/
-│   ├── HDMI/
-│   │   ├── src/HW3_HDMI_TOP.vhd
-│   │   ├── src/ADV7511_INIT.vhd
-│   │   ├── sim/HW3_HDMI_TOP_tb.vhd
-│   │   ├── constraints/EGO_XZ7_HDMI.xdc
-│   │   ├── scripts/
-│   │   ├── docs/images/
-│   │   └── README.md
-│   └── VGA_Archive/
-│       ├── src/HW3_VGA.vhd
-│       ├── src/HW3_VGA_early.vhd
-│       ├── constraints/EGO_XZ7_VGA.xdc
-│       ├── constraints/README.md
+│   └── HDMI/
+│       ├── src/HW3_HDMI_TOP.vhd
+│       ├── src/ADV7511_INIT.vhd
+│       ├── sim/HW3_HDMI_TOP_tb.vhd
+│       ├── constraints/EGO_XZ7_HDMI.xdc
+│       ├── scripts/
+│       ├── docs/images/
 │       └── README.md
 ├── HW4/
 │   ├── src/
@@ -72,7 +66,7 @@ FPGA-HW/
 
 ### HW3：影像輸出
 
-HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色條。預設顯示紅、綠、藍三色，按 BTNU 可切換六色，色條邊界以線性插值平滑過渡。 [設計說明、架構圖與畫面示意](HW3/HDMI/) · [早期 VGA 版本](HW3/VGA_Archive/)
+HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色條。預設顯示紅、綠、藍三色，按 BTNU 可切換六色，色條邊界以線性插值平滑過渡。 [設計說明、架構圖與畫面示意](HW3/HDMI/)
 
 [觀看 HW3 實機 Demo 影片（YouTube）](https://youtu.be/oaAjtu6Z2sU)
 

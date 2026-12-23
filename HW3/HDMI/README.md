@@ -83,4 +83,3 @@ bitstream 位於 `HW3/HDMI/vivado_project/HW3_HDMI_EGO_XZ7_RGB_BARS_V9.runs/impl
 | [constraints/EGO_XZ7_HDMI.xdc](constraints/EGO_XZ7_HDMI.xdc) | EGO-XZ7 腳位與時脈限制 |
 | [scripts/](scripts/) | Vivado 專案建立及 bitstream 建置腳本 |
 | [docs/images/](docs/images/) | 生成的架構圖和顯示示意圖 |
-| [VGA 舊版](../VGA_Archive/) | 早期 VGA 版本與腳位限制說明 |
