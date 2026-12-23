@@ -1,6 +1,6 @@
 # FPGA 作業整理專案（FPGA-HW）
 
-這個倉庫用來整理 FPGA 課程的 HW1～HW4 程式、模擬檔與硬體腳位設定。主要開發環境為 **Vivado 2026.1**，目標板卡為 **EGO-XZ7 V1.2（XC7Z020-CLG484-1）**。
+這個倉庫用來整理 FPGA 課程的 HW1～HW5 程式、模擬檔與硬體腳位設定。主要開發環境為 **Vivado 2026.1**，目標板卡為 **EGO-XZ7 V1.2（XC7Z020-CLG484-1）**。
 
 ## 作業總覽
 
@@ -10,6 +10,7 @@
 | [HW2](HW2/) | PWM 呼吸燈與三種 LED 燈效 | 優化 1 kHz PWM 與按鍵消抖、修正腳位，附生成的架構圖與燈效示意 |
 | [HW3](HW3/HDMI/) | HDMI 影像輸出與三色／六色色條 | HDMI V9 原始碼、測試平台、Vivado 腳本、生成的架構圖與畫面示意 |
 | [HW4](HW4/) | 雙人 LED 乒乓球 | 已整理 VHDL、Testbench、XDC 與 Vivado 腳本，附完整專案 ZIP 和上板檔 |
+| [HW5](HW5/) | 雙人乒乓球與 HDMI 顯示 | 640×480 VGA 時序、板上 LED、比分與發球提示，附完整 Vivado 專案 |
 
 ## 資料夾結構
 
@@ -41,11 +42,19 @@ FPGA-HW/
 │       ├── constraints/EGO_XZ7_VGA.xdc
 │       ├── constraints/README.md
 │       └── README.md
-└── HW4/
+├── HW4/
+│   ├── src/
+│   ├── sim/HW4_tb_V3.vhd
+│   ├── constraints/HW4_EGO_XZ7_V3.xdc
+│   ├── scripts/create_project.tcl
+│   └── README.md
+└── HW5/
     ├── src/
-    ├── sim/HW4_tb_V3.vhd
-    ├── constraints/HW4_EGO_XZ7_V3.xdc
-    ├── scripts/create_project.tcl
+    ├── sim/
+    ├── constraints/
+    ├── scripts/
+    ├── docs/
+    ├── downloads/HW5.zip
     └── README.md
 ```
 
@@ -68,6 +77,10 @@ HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色�
 用八顆 LED 顯示球的位置，兩位玩家分別按 BTNL 和 BTNR 回擊。上一球的得分方發球，先得五分的人獲勝。 [玩法與專案說明](HW4/)
 
 [觀看 HW4 實機 Demo 影片（MP4）](HW4/IMG_4790.mp4)
+
+### HW5 雙人乒乓球與 HDMI 顯示
+
+沿用 HW4 的發球、回擊與計分規則，在 640×480 的 HDMI 畫面顯示球場、比分和發球方。 [玩法與完整 Vivado 專案](HW5/)
 
 ## 使用方式
 
@@ -94,6 +107,12 @@ HW4 乒乓球可用以下指令建立專案。
 
 ```tcl
 source HW4/scripts/create_project.tcl
+```
+
+HW5 乒乓球 HDMI 版可用以下指令建立專案。
+
+```tcl
+source HW5/scripts/create_project.tcl
 ```
 
 ## 還原與測試狀態
