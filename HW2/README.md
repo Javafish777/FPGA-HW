@@ -1,6 +1,6 @@
 # HW2｜PWM 呼吸燈與三種 LED 燈效
 
-以 VHDL 控制 EGO-XZ7 V1.2 的 LED0。板上 100 MHz 時脈產生 1 kHz PWM，預設有 256 階亮度。上電後從一般速度的呼吸燈開始。
+以 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL) 控制 EGO-XZ7 V1.2 的 [LED0](https://zh.wikipedia.org/zh-tw/發光二極管)。板上 100 MHz [時脈](https://en.wikipedia.org/wiki/Clock_signal)產生 1 kHz [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變)，預設有 256 階亮度。上電後從一般速度的呼吸燈開始。
 
 ## Demo
 
@@ -14,13 +14,13 @@
 
 ![按鍵經兩級同步及消抖後控制燈效，PWM 依亮度驅動 LED0](docs/images/pwm-architecture.png)
 
-*圖二　以 ImageGen 生成的架構圖。同步器、消抖、燈效控制和 PWM 都使用同一個 100 MHz 系統時脈。*
+*圖二　以 ImageGen 生成的架構圖。同步器、[消抖](https://en.wikipedia.org/wiki/Switch#Contact_bounce)、燈效控制和 PWM 都使用同一個 100 MHz 系統時脈。*
 
 | 功能 | 實作 |
 |---|---|
-| 按鍵輸入 | 每顆按鍵先經兩級同步，再以共用的 1 ms 取樣節拍確認連續 10 次新狀態。按下只觸發一次，放開後才可再觸發。 |
+| 按鍵輸入 | 每顆按鍵先經[兩級同步](https://en.wikipedia.org/wiki/Metastability_%28electronics%29)，再以共用的 1 ms 取樣節拍確認連續 10 次新狀態。按下只觸發一次，放開後才可再觸發。 |
 | 燈效控制 | 依模式與速度更新亮度。暫停會凍結目前亮度和燈效進度。 |
-| PWM 輸出 | 在每個 PWM 週期開始時鎖存亮度。以計數器產生高電位有效的 LED0 訊號，暫停時仍持續輸出 PWM。 |
+| PWM 輸出 | 在每個 PWM 週期開始時鎖存亮度。以[計數器](https://en.wikipedia.org/wiki/Counter_%28digital%29)產生[高電位](https://en.wikipedia.org/wiki/Logic_level)有效的 LED0 訊號，暫停時仍持續輸出 PWM。 |
 | 重置 | 中央鍵觸發重置並立即關燈，重置解除同步至系統時脈。 |
 
 ## 板上操作
@@ -45,19 +45,19 @@
 | 按鍵消抖 | 每 10 ms 取一次樣本 | 每顆鍵各自確認連續 10 次取樣，抑制短脈衝和長按重複觸發 |
 | 腳位設定 | 上、右、下、中央的腳位和標示不一致 | 依板卡手冊表 15 修正，左右速度、上下功能與中央重置都對應實際按鍵 |
 
-板卡跳線 JP1 維持預設 2.5 V 時，按鍵使用 `LVCMOS25`。下載前請依板上 JP1 設定核對。 [EGO-XZ7 V1.2 硬體手冊（表 15、表 21）](https://www.scribd.com/document/804631016/EGO-XZ7%E7%A1%AC%E9%AB%94%E6%89%8B%E5%86%8CV1-2)
+板卡[跳線](https://en.wikipedia.org/wiki/Jumper_%28computing%29) JP1 維持預設 2.5 V 時，按鍵使用 [`LVCMOS25`](https://en.wikipedia.org/wiki/LVCMOS)。下載前請依板上 JP1 設定核對。 [EGO-XZ7 V1.2 硬體手冊（表 15、表 21）](https://www.scribd.com/document/804631016/EGO-XZ7%E7%A1%AC%E9%AB%94%E6%89%8B%E5%86%8CV1-2)
 
 ## Vivado 建置
 
-Release 提供 Vivado 專案 ZIP 和可單獨下載的 `HW2.bit`。解壓縮後可開啟 `HW2/build/HW2_EGO_XZ7/HW2_EGO_XZ7.xpr`。 [下載 HW2 優化版](https://github.com/Javafish777/FPGA-HW/releases/tag/hw2-pwm-v2)
+Release 提供 [Vivado](https://en.wikipedia.org/wiki/Vivado) 專案 ZIP 和可單獨下載的 `HW2.bit`。解壓縮後可開啟 `HW2/build/HW2_EGO_XZ7/HW2_EGO_XZ7.xpr`。 [下載 HW2 優化版](https://github.com/Javafish777/FPGA-HW/releases/tag/hw2-pwm-v2)
 
-若從倉庫建立專案，在 Vivado 2026.1 的 Tcl Console 執行下列指令。目標器件為 `xc7z020clg484-1`，合成頂層為 `HW2`，模擬頂層為 `HW2_tb`。
+若從倉庫建立專案，在 Vivado 2026.1 的 [Tcl](https://zh.wikipedia.org/zh-tw/Tcl) Console 執行下列指令。目標器件為 `xc7z020clg484-1`，[合成](https://zh.wikipedia.org/zh-tw/逻辑综合)頂層為 `HW2`，模擬頂層為 `HW2_tb`。
 
 ```tcl
 source HW2/scripts/create_project.tcl
 ```
 
-選擇 **Run Behavioral Simulation** 執行測試。測試通過後會自動結束；如需從命令列建置 bitstream，在倉庫根目錄執行下列指令。
+選擇 **Run Behavioral Simulation** 執行測試。測試通過後會自動結束；如需從命令列建置 [bitstream](https://en.wikipedia.org/wiki/Bitstream)，在倉庫根目錄執行下列指令。
 
 ```powershell
 vivado -mode batch -source HW2/scripts/build_bitstream.tcl
@@ -67,37 +67,14 @@ vivado -mode batch -source HW2/scripts/build_bitstream.tcl
 
 ## 驗證
 
-- Vivado 2026.1 行為模擬已確認預設 1 kHz、短脈衝消抖、長按只觸發一次、暫停占空比固定、三種燈效和三檔速度。
-- Vivado 2026.1 合成與實作通過。100 MHz 布線後 WNS 為 +3.572 ns，設計使用 141 個 LUT 與 120 個暫存器。
+- Vivado 2026.1 [行為模擬](https://en.wikipedia.org/wiki/Logic_simulation)已確認預設 1 kHz、短脈衝消抖、長按只觸發一次、暫停[占空比](https://zh.wikipedia.org/zh-tw/占空比)固定、三種燈效和三檔速度。
+- Vivado 2026.1 合成與實作通過。100 MHz [布線](https://en.wikipedia.org/wiki/Place_and_route)後 [WNS](https://en.wikipedia.org/wiki/Static_timing_analysis) 為 +3.572 ns，設計使用 141 個 [LUT](https://zh.wikipedia.org/zh-tw/查找表) 與 120 個[暫存器](https://zh.wikipedia.org/zh-tw/寄存器)。
 - 實體板卡與 LED0 測試待完成。
 
 | 檔案 | 用途 |
 |---|---|
-| [src/HW2.vhd](src/HW2.vhd) | 燈效、按鍵、PWM RTL |
-| [sim/HW2_tb.vhd](sim/HW2_tb.vhd) | 帶斷言的自動測試 |
+| [src/HW2.vhd](src/HW2.vhd) | 燈效、按鍵、PWM [RTL](https://zh.wikipedia.org/zh-tw/寄存器传输级) |
+| [sim/HW2_tb.vhd](sim/HW2_tb.vhd) | 帶[斷言](https://en.wikipedia.org/wiki/Assertion_%28software_development%29)的自動測試 |
 | [constraints/HW2.xdc](constraints/HW2.xdc) | EGO-XZ7 時脈、按鍵、LED0 腳位 |
 | [scripts/](scripts/) | Vivado 專案與 bitstream 建置腳本 |
 | [docs/images/](docs/images/) | 生成的燈效示意及架構圖 |
-
-## 專有名詞註解
-
-| 專有名詞 | 意思與本作業的用法 |
-|---|---|
-| LED（發光二極體） | 板上的指示燈。本作業的 LED0 為高電位有效，輸出為 1 時亮起。 |
-| PWM（脈衝寬度調變） | 以固定週期快速開關 LED，改變每次亮起的時間來調整平均亮度。這裡的 1 kHz 表示每 1 ms 重複一次。 |
-| 占空比（Duty Cycle） | 一個週期中訊號為高電位的時間比例。例如亮 0.25 ms、熄 0.75 ms，占空比就是 25%。 |
-| 時槽與亮度鎖存 | 每個 PWM 週期分成 256 個時槽。電路在週期開始時記住亮度，這一輪都用同一個值決定亮多久。 |
-| 呼吸週期 | LED 從暗到亮再回到暗的時間。一般速度下約 2 秒，期間包含約 2,000 個 PWM 週期。 |
-| Clock（時脈） | 讓電路依固定節奏更新的訊號。例如 100 MHz 代表每秒一億個週期，每個週期為 10 ns。 |
-| 兩級同步（Two-stage Synchronizer） | 讓外部按鍵訊號依序通過兩個暫存器，降低按鍵剛好在時脈邊緣變動時，訊號不穩定而影響後續電路的機率。 |
-| 消抖（Debounce） | 濾除機械按鍵接觸時的短暫跳動。這裡每 1 ms 取樣一次，連續 10 次讀到相同的新狀態才接受變化。 |
-| RTL（暫存器傳輸層級） | 描述資料如何在暫存器之間傳遞，以及途中進行哪些運算。例如用計數值與亮度設定比較來控制 LED。 |
-| LUT（查找表）與暫存器 | LUT 依輸入組合查出結果，用來實現邏輯運算。暫存器則保存目前的亮度、模式等資料。 |
-| 頂層模組（Top） | 整合各子電路並連接外部腳位的最上層設計。模擬時通常另選測試平台作為頂層。 |
-| 行為模擬（Behavioral Simulation） | 在電腦上用測試平台檢查程式描述的電路行為。實作後的時序檢查另行確認訊號能否及時到達。 |
-| 斷言（Assertion） | 測試程式中用來自動檢查條件的敘述。條件不成立時，模擬器會依設定回報訊息或停止。 |
-| 合成與實作（Synthesis / Implementation） | 合成將硬體描述轉成邏輯電路，實作再決定這些元件放在晶片的哪裡、彼此如何布線。 |
-| WNS（Worst Negative Slack） | 時序報告中最小的建立時間裕量。正值表示受檢路徑中最緊的一條仍有時間餘裕，負值表示有路徑超時。 |
-| XDC（Xilinx Design Constraints） | 限制檔，用來指定訊號對應的實體腳位、電氣標準與時脈週期等條件。 |
-| Tcl Console（指令主控台） | Vivado 中執行 Tcl 指令的視窗。用 `source` 讀取腳本，就能依序執行建立專案等步驟。 |
-| Bitstream（位元流，`.bit`） | 記錄 FPGA 邏輯與連線設定的檔案。把它載入板上的 FPGA，就是這裡所說的「上板」。 |
