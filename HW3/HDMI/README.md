@@ -83,3 +83,31 @@ bitstream 位於 `HW3/HDMI/vivado_project/HW3_HDMI_EGO_XZ7_RGB_BARS_V9.runs/impl
 | [constraints/EGO_XZ7_HDMI.xdc](constraints/EGO_XZ7_HDMI.xdc) | EGO-XZ7 腳位與時脈限制 |
 | [scripts/](scripts/) | Vivado 專案建立及 bitstream 建置腳本 |
 | [docs/images/](docs/images/) | 生成的架構圖和顯示示意圖 |
+
+## 專有名詞註解
+
+| 專有名詞 | 意思與本作業的用法 |
+|---|---|
+| HDMI（高畫質多媒體介面） | 傳送數位影像與聲音的介面。本作業使用它將 FPGA 產生的畫面送到螢幕。 |
+| ADV7511 | 板上的 HDMI 發射晶片。它接收 FPGA 的像素資料與同步訊號，完成色彩轉換後輸出 HDMI。 |
+| 像素時脈（Pixel Clock） | 決定每秒掃描多少個像素位置，包含空白區。約 25.1553 MHz 除以每幀的 800 × 525 個位置，得到每秒約 59.89 幀。 |
+| MMCM / BUFG | MMCM 是混合模式時脈管理器，負責把 100 MHz 調成所需頻率。BUFG 是全域時脈緩衝器，負責把時脈送往晶片各區。 |
+| 下降緣與低電位有效 | 下降緣指訊號從 1 變成 0 的瞬間。低電位有效表示訊號維持在 0 時，對應功能正在作用。 |
+| HSYNC / VSYNC | 水平同步脈衝標記每一列的掃描節奏，垂直同步脈衝標記每一幀的掃描節奏。 |
+| 前肩與後肩（Front Porch / Back Porch） | 有效影像結束到同步脈衝開始之間稱為前肩。同步脈衝結束到下一段有效影像開始之間稱為後肩。 |
+| DE（Data Enable） | 指出哪些時段的資料屬於可見畫面。本設計由 ADV7511 根據同步訊號產生 DE。 |
+| RGB / BT.709 limited-range | RGB 以紅、綠、藍三種分量表示顏色。這裡依 BT.709 的色彩轉換規則，用有限數值範圍表示 YCbCr 色條資料。 |
+| YCbCr 4:2:2（色度次取樣） | Y 表示亮度資訊，Cb、Cr 分別表示藍色差與紅色差。水平相鄰的兩個像素各有自己的 Y，共用一組 Cb 和 Cr。 |
+| Style 1 | 本設計送進 ADV7511 的資料排列方式。每個像素都送 Y，偶數位置搭配 Cb，奇數位置搭配 Cr。 |
+| 線性插值（Linear Interpolation） | 依像素與兩端的距離混合兩種顏色。交界正中央各取一半，越靠近某一側，該側顏色的比例越高。 |
+| I²C（雙線式序列匯流排） | 用時脈線 SCL 和資料線 SDA 傳送設定。FPGA 透過它寫入 ADV7511 的控制暫存器。 |
+| 開汲極（Open Drain） | 裝置只主動拉低線路或放開線路。所有裝置都放開時，由上拉電阻把線路拉高。 |
+| ACK / NACK | ACK 表示接收端已應答，NACK 表示未應答。這裡若首次送出位址 0x39 未獲應答，就改試 0x3D。 |
+| JP1 / VADJ / LVCMOS25 | JP1 是板上的跳線，VADJ 是可調電源電壓，LVCMOS25 則是對應 2.5 V 的數位輸入輸出標準。 |
+| 頂層模組（Top） | 整合各子電路並連接外部腳位的最上層設計。模擬時通常另選測試平台作為頂層。 |
+| XDC（Xilinx Design Constraints） | 限制檔，用來指定訊號對應的實體腳位、電氣標準與時脈週期等條件。 |
+| Tcl Console（指令主控台） | Vivado 中執行 Tcl 指令的視窗。用 `source` 讀取腳本，就能依序執行建立專案等步驟。 |
+| 行為模擬（Behavioral Simulation） | 在電腦上用測試平台檢查程式描述的電路行為。實作後的時序檢查另行確認訊號能否及時到達。 |
+| 合成與實作（Synthesis / Implementation） | 合成將硬體描述轉成邏輯電路，實作再決定這些元件放在晶片的哪裡、彼此如何布線。 |
+| WNS（Worst Negative Slack） | 時序報告中最小的建立時間裕量。正值表示受檢路徑中最緊的一條仍有時間餘裕，負值表示有路徑超時。 |
+| Bitstream（位元流，`.bit`） | 記錄 FPGA 邏輯與連線設定的檔案。把它載入板上的 FPGA，就是這裡所說的「上板」。 |
