@@ -6,6 +6,10 @@
 
 **驗證狀態**　Vivado 2026.1 合成、實作與指定時序檢查通過。Icarus Verilog 雙板模擬通過，實板對打尚待驗證。
 
+## Demo
+
+[觀看 HW6 雙板 HDMI 乒乓球實機展示（YouTube）](https://youtu.be/XmQ8WErpIrI)
+
 ## 快速開始
 
 先將兩板斷電，依[接線表](#接線)連接 JA2，再分別供電。兩板都用 Vivado Hardware Manager → Open Target → Auto Connect → Program Device 載入同一個 **`build/HW6.bit`**。每塊板都要下載一次。兩板各自接 J1 USB-JTAG，若難以辨認目標，可以一次接一條 USB-JTAG。請先依板卡手冊設定 JTAG 模式。

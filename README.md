@@ -96,6 +96,8 @@ HW3 HDMI V9 透過 EGO-XZ7 板載 ADV7511 輸出 640 × 480 的全高直向色�
 
 [接線、操作與架構圖](HW6/) · [完整 Vivado 專案與燒錄檔](HW6/downloads/HW6.zip)
 
+[觀看 HW6 實機 Demo 影片（YouTube）](https://youtu.be/XmQ8WErpIrI)
+
 ## 使用方式
 
 1. 使用 Vivado 2026.1 開啟對應作業的專案，或在 Vivado Tcl Console 執行該作業資料夾內的 `scripts/create_project.tcl`（HW6 使用 `scripts/create_projects.tcl`）。
