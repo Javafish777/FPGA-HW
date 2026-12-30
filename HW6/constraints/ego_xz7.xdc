@@ -1,0 +1,53 @@
+# EGO-XZ7 hardware manual v1.2, Tables 2, 14, 15 and 17.
+set_property -dict {PACKAGE_PIN Y9 IOSTANDARD LVCMOS33} [get_ports {clk_100mhz}]
+set_property -dict {PACKAGE_PIN T18 IOSTANDARD LVCMOS33} [get_ports {btn_up}]
+set_property -dict {PACKAGE_PIN R16 IOSTANDARD LVCMOS33} [get_ports {btn_down}]
+set_property -dict {PACKAGE_PIN P16 IOSTANDARD LVCMOS33} [get_ports {btn_center}]
+set_property -dict {PACKAGE_PIN N15 IOSTANDARD LVCMOS33} [get_ports {btn_left}]
+set_property -dict {PACKAGE_PIN T22 IOSTANDARD LVCMOS33} [get_ports {led_link}]
+set_property -dict {PACKAGE_PIN T21 IOSTANDARD LVCMOS33} [get_ports {led_hdmi}]
+set_property -dict {PACKAGE_PIN U22 IOSTANDARD LVCMOS33} [get_ports {led_a}]
+set_property -dict {PACKAGE_PIN U21 IOSTANDARD LVCMOS33} [get_ports {led_b}]
+set_property -dict {PACKAGE_PIN V22 IOSTANDARD LVCMOS33} [get_ports {led_tx}]
+set_property -dict {PACKAGE_PIN W22 IOSTANDARD LVCMOS33} [get_ports {led_rx}]
+set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33} [get_ports {game_rxtx}]
+set_property -dict {PACKAGE_PIN Y16 IOSTANDARD LVCMOS33} [get_ports {hdmi_sda}]
+set_property -dict {PACKAGE_PIN AA18 IOSTANDARD LVCMOS33} [get_ports {hdmi_scl}]
+set_property -dict {PACKAGE_PIN W18 IOSTANDARD LVCMOS33} [get_ports {hdmi_clk}]
+set_property -dict {PACKAGE_PIN V17 IOSTANDARD LVCMOS33} [get_ports {hdmi_hsync}]
+set_property -dict {PACKAGE_PIN W17 IOSTANDARD LVCMOS33} [get_ports {hdmi_vsync}]
+set_property -dict {PACKAGE_PIN Y13 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[0]}]
+set_property -dict {PACKAGE_PIN AA13 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[1]}]
+set_property -dict {PACKAGE_PIN AA14 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[2]}]
+set_property -dict {PACKAGE_PIN Y14 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[3]}]
+set_property -dict {PACKAGE_PIN AB15 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[4]}]
+set_property -dict {PACKAGE_PIN AB16 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[5]}]
+set_property -dict {PACKAGE_PIN AA16 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[6]}]
+set_property -dict {PACKAGE_PIN AB17 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[7]}]
+set_property -dict {PACKAGE_PIN AA17 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[8]}]
+set_property -dict {PACKAGE_PIN Y15 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[9]}]
+set_property -dict {PACKAGE_PIN W13 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[10]}]
+set_property -dict {PACKAGE_PIN W15 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[11]}]
+set_property -dict {PACKAGE_PIN V15 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[12]}]
+set_property -dict {PACKAGE_PIN U17 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[13]}]
+set_property -dict {PACKAGE_PIN V14 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[14]}]
+set_property -dict {PACKAGE_PIN V13 IOSTANDARD LVCMOS33} [get_ports {hdmi_data[15]}]
+create_clock -name board_clock -period 10.000 [get_ports clk_100mhz]
+create_generated_clock -name hdmi_capture -source [get_pins pixel_clock_forward/C] \
+    -divide_by 1 -invert [get_ports hdmi_clk]
+set video_ports [get_ports {hdmi_data[*] hdmi_hsync hdmi_vsync}]
+set_property IOB TRUE $video_ports
+# ADV7511 setup 1.0 ns and hold 0.7 ns, with 0.5 ns allowed for PCB skew.
+set_output_delay -clock [get_clocks hdmi_capture] -max 1.5 $video_ports
+set_output_delay -clock [get_clocks hdmi_capture] -min -1.2 $video_ports
+
+set_property PULLTYPE PULLUP [get_ports game_rxtx]
+set_false_path -from [get_ports {btn_* sw* game_rxtx hdmi_scl hdmi_sda}]
+set_false_path -to [get_ports {led_* game_rxtx hdmi_scl hdmi_sda}]
+
+
+set_property -dict {PACKAGE_PIN F22 IOSTANDARD LVCMOS33} [get_ports {sw0}]
+set_property -dict {PACKAGE_PIN G22 IOSTANDARD LVCMOS33} [get_ports {sw1}]
+set_property -dict {PACKAGE_PIN H22 IOSTANDARD LVCMOS33} [get_ports {sw2}]
+set_property -dict {PACKAGE_PIN F21 IOSTANDARD LVCMOS33} [get_ports {sw3}]
+set_property -dict {PACKAGE_PIN H19 IOSTANDARD LVCMOS33} [get_ports {sw4}]
